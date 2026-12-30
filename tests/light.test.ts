@@ -77,7 +77,8 @@ test('external power loss and disconnection replace a lit bulb, then restore the
   dial.update({ type: 'catalog', catalog: { ...catalog, devices: [{ ...lamp, power: 'off' }] } });
   await settle();
   const off = frames.at(-1)!;
-  assert.equal(off.power, 'Off');
+  assert.deepEqual(off.value, lit.value);
+  assert.doesNotMatch(JSON.stringify([lit, off]), /"(On|Off)"/);
   assert.notEqual(off.lamp, lit.lamp);
   dial.update({ type: 'error', issue: 'offline' });
   await settle();

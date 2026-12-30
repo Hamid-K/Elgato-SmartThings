@@ -3,7 +3,7 @@
   "UUID": "com.hamidk.smartthingie",
   "Name": "SmartThingie",
   "Author": "Hamid Kashfi",
-  "Version": "0.1.0.2",
+  "Version": "0.1.0.3",
   "Description": "Control devices and manual routines on the SmartThings web dashboard. Sign in directly or use Brave on your Mac.",
   "Category": "SmartThingie",
   "Icon": "icons/plugin",

@@ -6,7 +6,7 @@ type Command = (binding: Binding, current: () => boolean, reopen: boolean) => Pr
 
 // The strip keeps font overrides between frames. Restore the full size after a status message.
 function readout(value: string) {
-  const size = value.length <= 6 ? 32 : value.length <= 8 ? 24 : value.length <= 11 ? 18 : 16;
+  const size = value.length <= 6 ? 27 : value.length <= 8 ? 22 : 18;
   return { value, font: { size, weight: 700 } };
 }
 
@@ -120,25 +120,26 @@ export class LightDial {
     const warm = this.mode === 'warmth';
     const mode = warm ? 'Warmth' : 'Brightness';
     if (target?.kind !== 'device') {
-      return { name: 'SmartThingie', mode, power: '', lamp: 'icons/light.svg', value: readout('No light') };
+      return { name: 'SmartThingie', mode, lamp: 'icons/light.svg', value: readout('No light') };
     }
     const name = validText(this.settings.label) ? this.settings.label : validText(target.name) ? target.name : 'Light';
     const catalog = this.report.type === 'catalog' ? this.report.catalog : undefined;
     const card = catalog?.devices.find(d => sameCard(d, target));
-    const power = card?.power === 'on' ? 'On' : card?.power === 'off' ? 'Off' : '';
-    const lamp = card?.power === 'on' ? (warm ? 'icons/lamp-warm.svg' : 'icons/lamp-bright.svg')
-      : card?.power === 'off' ? 'icons/lamp-off.svg' : 'icons/light.svg';
+    const power = card?.power ?? 'missing';
+    const lamp = power === 'on' ? (warm ? 'icons/lamp-warm.svg' : 'icons/lamp-bright.svg')
+      : power === 'off' ? 'icons/lamp-off.svg' : 'icons/light.svg';
     const reading = catalog?.reading;
     const value = reading?.id === target.id ? reading[this.mode] : undefined;
-    const issue = this.error ?? (this.report.type === 'error' ? this.report.issue : !card ? 'missing' : !power ? card.power : undefined);
+    const issue = this.error ?? (this.report.type === 'error' ? this.report.issue
+      : power === 'on' || power === 'off' ? undefined : power);
     if (issue) {
       const status = issue === 'offline' ? 'Offline' : issue === 'unsupported' ? 'Unavailable' : issue === 'loading' ? 'Loading'
         : issue === 'login' || issue === 'disconnected' ? 'Sign in' : issue === 'busy' ? 'Busy' : 'Check device';
-      return { name, power, mode, lamp, value: readout(status) };
+      return { name, mode, lamp, value: readout(status) };
     }
     const available = warm ? target.temperature : target.dimmer;
     const text = this.running ? 'Adjusting…' : !available ? 'Power only' : value === undefined ? '—' : `${value}${warm ? ' K' : '%'}`;
-    return { name, power, mode, lamp, value: readout(text) };
+    return { name, mode, lamp, value: readout(text) };
   }
 
   private draw() {

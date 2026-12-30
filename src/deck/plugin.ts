@@ -73,7 +73,13 @@ function refresh() {
   if (busy) return;
   sample ??= ready.promise.then(async () => {
     const result = await browser.step({ type: 'scan' });
+    const previous = report;
     report = result.type === 'catalog' || result.type === 'error' ? result : fail('browser');
+    if (report.type === 'catalog' && previous.type !== 'catalog') {
+      streamDeck.logger.info('Dashboard connected');
+    } else if (report.type === 'error' && (previous.type !== 'error' || previous.issue !== report.issue)) {
+      streamDeck.logger.info(`Dashboard status: ${report.issue}`);
+    }
     update();
   }).finally(() => { sample = undefined; schedule(); });
 }
@@ -196,3 +202,5 @@ const saved = await streamDeck.settings.getGlobalSettings<Session>();
 if (saved.mode === 'plugin') browser.session = { mode: 'plugin' };
 if (saved.mode === 'brave' && Number.isSafeInteger(saved.tab)) browser.session = { mode: 'brave', tab: saved.tab };
 ready.resolve();
+// Reattach even if the current profile has no visible SmartThingie actions.
+if (browser.session.mode === 'plugin') refresh();

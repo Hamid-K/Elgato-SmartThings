@@ -1,5 +1,8 @@
-import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { spawn } from 'node:child_process';
+import { lstatSync, mkdirSync, readFileSync } from 'node:fs';
+import { createConnection, type Socket } from 'node:net';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import { fail, issues, origin, type BrowserMode, type Intent, type Issue, type Result } from '../model';
@@ -17,45 +20,69 @@ function expression(intent: Intent) {
 }
 
 class WebKit {
-  private process?: ChildProcessWithoutNullStreams;
+  private socket?: Socket;
   private complete?: (result: string) => void;
 
-  private start() {
-    const child = spawn(helper, [], { stdio: 'pipe' });
-    this.process = child;
-    child.stderr.resume();
+  private connect(path: string, message: string, launch: boolean) {
+    const socket = this.socket = createConnection(path);
     const finish = (result: string) => {
-      if (this.process !== child) return;
+      if (this.socket !== socket) return;
       this.complete?.(result);
       this.complete = undefined;
     };
-    const exit = () => {
-      if (this.process !== child) return;
+    socket.once('connect', () => {
+      // Only a failed *connection* may launch a replacement. A write with
+      // uncertain delivery must never be attempted a second time.
+      launch = false;
+      if (this.socket !== socket) return;
+      createInterface({ input: socket }).on('line', finish).on('error', () => socket.destroy());
+      socket.write(message);
+    });
+    socket.on('error', (error: NodeJS.ErrnoException) => {
+      if (this.socket !== socket) return;
+      if (!launch || (error.code !== 'ENOENT' && error.code !== 'ECONNREFUSED')) return;
+      this.socket = undefined;
+      const child = spawn(helper, [path], { detached: true, stdio: ['ignore', 'pipe', 'ignore'] });
+      child.unref();
+      const pending = this.complete;
+      child.once('error', () => child.stdout.destroy());
+      child.stdout.once('data', () => {
+        child.stdout.destroy();
+        if (pending === this.complete) this.connect(path, message, false);
+      });
+      child.stdout.once('close', () => {
+        if (!this.socket && pending === this.complete) this.stop();
+      });
+    });
+    socket.once('close', () => {
+      if (this.socket !== socket) return;
       finish('browser');
-      this.process = undefined;
-    };
-    createInterface({ input: child.stdout }).on('line', finish);
-    child.stdin.on('error', exit);
-    child.on('error', exit).on('exit', exit);
-    return child;
+      this.socket = undefined;
+    });
   }
 
-  async request(command: 'open' | 'disconnect' | 'step', code?: string): Promise<string> {
+  async request(command: 'open' | 'disconnect' | 'step', intent?: Intent): Promise<string> {
     if (this.complete) return 'busy';
-    const child = this.process ?? this.start();
+    const dir = join(tmpdir(), 'com.hamidk.smartthingie');
+    if (!this.socket) {
+      mkdirSync(dir, { recursive: true, mode: 0o700 });
+      const stat = lstatSync(dir);
+      if (!stat.isDirectory() || stat.uid !== process.getuid!() || (stat.mode & 0o077)) return 'browser';
+    }
     const { promise, resolve } = Promise.withResolvers<string>();
     const timer = setTimeout(() => this.stop(), command === 'step' ? 6000 : 15000);
     this.complete = result => { clearTimeout(timer); resolve(result); };
-    child.stdin.write(JSON.stringify({ command, code }) + '\n');
+    const message = JSON.stringify({ command, intent }) + '\n';
+    if (this.socket) this.socket.write(message);
+    else this.connect(join(dir, 'browser-v1.sock'), message, true);
     return promise;
   }
 
   stop() {
     this.complete?.('browser');
     this.complete = undefined;
-    this.process?.stdin.end();
-    this.process?.kill();
-    this.process = undefined;
+    this.socket?.destroy();
+    this.socket = undefined;
   }
 }
 
@@ -110,8 +137,9 @@ export class Browser {
 
   async step(intent: Intent): Promise<Result> {
     if (!this.session.mode) return fail('disconnected');
-    const code = expression(intent);
-    const result = this.session.mode === 'plugin' ? await this.web.request('step', code) : await brave(this.session.tab ?? 0, code);
+    const result = this.session.mode === 'plugin'
+      ? await this.web.request('step', intent)
+      : await brave(this.session.tab ?? 0, expression(intent));
     if (!result.startsWith('{')) return fail(issue(result));
     try {
       return JSON.parse(result) as Result;

@@ -1,6 +1,6 @@
 {
   "name": "@hamidk/smartthingie",
-  "version": "0.1.0-beta.2",
+  "version": "0.1.0-beta.3",
   "private": true,
   "description": "Stream Deck controls for devices and routines on the SmartThings web dashboard.",
   "author": "Hamid Kashfi",

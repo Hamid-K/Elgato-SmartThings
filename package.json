@@ -1,0 +1,29 @@
+{
+  "name": "@hamidk/smartthingie",
+  "version": "0.1.0-beta.2",
+  "private": true,
+  "description": "Stream Deck controls for devices and routines on the SmartThings web dashboard.",
+  "author": "Hamid Kashfi",
+  "type": "module",
+  "engines": { "node": ">=24.15" },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test tests/*.test.ts",
+    "test:coverage": "node --import tsx --experimental-test-coverage --test-coverage-include='src/**/*.ts' --test tests/*.test.ts",
+    "validate": "streamdeck validate --no-update-check com.hamidk.smartthingie.sdPlugin",
+    "pack:dry": "streamdeck pack --dry-run --no-update-check com.hamidk.smartthingie.sdPlugin",
+    "check": "npm run typecheck && npm test && npm run build && npm run validate && npm run pack:dry",
+    "pack": "npm run build && streamdeck pack --force --no-update-check --output dist com.hamidk.smartthingie.sdPlugin && node scripts/pack.mjs"
+  },
+  "dependencies": { "@elgato/streamdeck": "3.0.9" },
+  "devDependencies": {
+    "@elgato/cli": "1.10.8",
+    "@types/jsdom": "30.0.0",
+    "@types/node": "24.19.5",
+    "esbuild": "0.28.2",
+    "jsdom": "31.3.0",
+    "tsx": "4.23.18",
+    "typescript": "~5.9.3"
+  }
+}

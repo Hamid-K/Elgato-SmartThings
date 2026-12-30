@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src ws://127.0.0.1:*; object-src 'none'; base-uri 'none'">
+  <link rel="stylesheet" href="inspector.css">
+  <script defer src="inspector.js"></script>
+  <title>SmartThingie</title>
+</head>
+<body>
+  <main>
+    <header><img src="../icons/plugin.svg" width="26" height="26" alt=""><strong>SmartThingie</strong><span id="status" role="status">Connecting…</span></header>
+    <section id="signIn">
+      <p>Sign in on Samsung’s website. Close the window when your dashboard appears.</p>
+      <button id="login" class="primary">Sign in to SmartThings</button>
+      <details>
+        <summary>Use an existing Brave login</summary>
+        <p>Opens a dedicated tab. Leave it open. Requires macOS Automation and Brave → View → Developer → Allow JavaScript from Apple Events. That setting applies to the whole browser.</p>
+        <button id="brave">Use Brave</button>
+      </details>
+    </section>
+    <div id="tools" hidden>
+      <button id="open">Open dashboard</button>
+      <button id="refresh">Refresh</button>
+    </div>
+    <p id="message" role="status" hidden></p>
+    <fieldset id="controls" hidden>
+      <label><span id="targetLabel">Device</span><select id="target"></select></label>
+      <label id="actions"><span>On press</span><select id="operation">
+        <option value="toggle">Toggle power</option><option value="on">Turn on</option><option value="off">Turn off</option>
+        <option value="level" id="dimmer">Set brightness</option>
+      </select></label>
+      <label id="brightness" hidden><span>Brightness</span><div class="range"><input id="level" type="range" min="1" max="100" value="50"><output for="level" id="percent">50%</output></div></label>
+      <label id="labelRow"><span>Key label</span><input id="label" maxlength="24" autocomplete="off" placeholder="Device name"></label>
+      <p id="hint"></p>
+    </fieldset>
+    <footer><details id="account" hidden>
+      <summary>Connection</summary>
+      <p id="disconnectInfo"></p>
+      <button id="disconnect">Disconnect</button>
+    </details><small id="version"></small></footer>
+  </main>
+</body>
+</html>

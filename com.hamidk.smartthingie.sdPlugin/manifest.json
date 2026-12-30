@@ -1,0 +1,84 @@
+{
+  "$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
+  "UUID": "com.hamidk.smartthingie",
+  "Name": "SmartThingie",
+  "Author": "Hamid Kashfi",
+  "Version": "0.1.0.2",
+  "Description": "Control devices and manual routines on the SmartThings web dashboard. Sign in directly or use Brave on your Mac.",
+  "Category": "SmartThingie",
+  "Icon": "icons/plugin",
+  "CategoryIcon": "icons/category",
+  "CodePath": "bin/plugin.js",
+  "Nodejs": {
+    "Version": "24"
+  },
+  "Software": {
+    "MinimumVersion": "7.1"
+  },
+  "OS": [
+    {
+      "Platform": "mac",
+      "MinimumVersion": "14"
+    }
+  ],
+  "SDKVersion": 3,
+  "Actions": [
+    {
+      "UUID": "com.hamidk.smartthingie.device",
+      "Name": "Device",
+      "Icon": "icons/device",
+      "Tooltip": "Toggle a light, plug or switch, set power, or adjust a dimmer.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "PropertyInspectorPath": "ui/index.html",
+      "UserTitleEnabled": false,
+      "States": [
+        {
+          "Image": "icons/device-key"
+        }
+      ]
+    },
+    {
+      "UUID": "com.hamidk.smartthingie.light",
+      "Name": "Light",
+      "Icon": "icons/light",
+      "Tooltip": "Tap the touch strip for power. Double-tap to switch brightness and warmth, then turn the dial.",
+      "Controllers": [
+        "Encoder"
+      ],
+      "PropertyInspectorPath": "ui/index.html",
+      "UserTitleEnabled": false,
+      "Encoder": {
+        "Icon": "icons/light-dial",
+        "StackColor": "#327B78",
+        "layout": "layouts/light.json",
+        "TriggerDescription": {
+          "Rotate": "Adjust brightness or warmth",
+          "Touch": "Tap for power; double-tap to change mode"
+        }
+      },
+      "States": [
+        {
+          "Image": "icons/light-dial"
+        }
+      ]
+    },
+    {
+      "UUID": "com.hamidk.smartthingie.scene",
+      "Name": "Run Scene",
+      "Icon": "icons/scene",
+      "Tooltip": "Run a manual routine or scene from your SmartThings dashboard.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "PropertyInspectorPath": "ui/index.html",
+      "UserTitleEnabled": false,
+      "States": [
+        {
+          "Image": "icons/scene-key"
+        }
+      ]
+    }
+  ]
+}

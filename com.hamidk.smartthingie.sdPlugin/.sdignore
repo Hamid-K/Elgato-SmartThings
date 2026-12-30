@@ -1,0 +1,7 @@
+logs/
+*.log
+*.map
+.DS_Store
+.env*
+*.test.*
+node_modules/

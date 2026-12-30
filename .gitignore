@@ -1,0 +1,9 @@
+node_modules/
+dist/
+coverage/
+*.sdPlugin/bin/
+*.sdPlugin/logs/
+*.sdPlugin/ui/inspector.js
+.DS_Store
+*.log
+.env*
